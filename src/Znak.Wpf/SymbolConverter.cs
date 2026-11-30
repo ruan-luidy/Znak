@@ -13,7 +13,7 @@ namespace Znak
 
     public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) =>
       value is string text
-        ? Symbols.TryParse(text, out var symbol) ? symbol : throw new FormatException($"'{text}' não é um SF Symbol.")
+        ? Symbols.TryParse(text, out var symbol) ? symbol : throw new FormatException($"'{text}' is not an SF Symbol.")
         : base.ConvertFrom(context, culture, value);
   }
 }

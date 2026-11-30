@@ -22,7 +22,7 @@ namespace Znak
       _data = data;
       using var reader = new BinaryReader(new MemoryStream(data, writable: false), Encoding.UTF8);
       if (!reader.ReadBytes(4).AsSpan().SequenceEqual("ZNAK"u8) || reader.ReadByte() != 1)
-        throw new InvalidDataException("symbols.znak com formato desconhecido.");
+        throw new InvalidDataException("symbols.znak has an unknown format.");
 
       Unit = reader.ReadSingle();
       var count = reader.Read7BitEncodedInt();
@@ -108,7 +108,7 @@ namespace Znak
     private static Pack Load()
     {
       using var resource = typeof(Pack).Assembly.GetManifestResourceStream("Znak.symbols.znak")
-        ?? throw new InvalidOperationException("symbols.znak não está embutido no Znak.Wpf.");
+        ?? throw new InvalidOperationException("symbols.znak is not embedded in Znak.Wpf.");
       using var brotli = new BrotliStream(resource, CompressionMode.Decompress);
       using var buffer = new MemoryStream(2 * 1024 * 1024);
       brotli.CopyTo(buffer);

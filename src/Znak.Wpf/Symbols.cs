@@ -50,7 +50,7 @@ namespace Znak
     }
 
     public static Symbol Parse(string text) =>
-      TryParse(text, out var symbol) ? symbol : throw new FormatException($"'{text}' não é um SF Symbol.");
+      TryParse(text, out var symbol) ? symbol : throw new FormatException($"'{text}' is not an SF Symbol.");
 
     /// <summary>
     /// Os símbolos com todas as palavras da busca no nome (<c>"arrow up circle"</c>), do mais parecido pro menos: nome
@@ -146,7 +146,7 @@ namespace Znak
     {
       var index = (int)symbol;
       if ((uint)index >= (uint)Pack.Instance.Names.Length)
-        throw new ArgumentOutOfRangeException(nameof(symbol), symbol, "Símbolo fora do pacote.");
+        throw new ArgumentOutOfRangeException(nameof(symbol), symbol, "Not a symbol in the pack.");
       return index;
     }
   }
