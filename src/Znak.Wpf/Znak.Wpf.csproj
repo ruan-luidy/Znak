@@ -13,7 +13,10 @@
     <Description>SF Symbols for WPF: 4491 symbols as frozen Geometry, a SymbolIcon that sizes like text, and XAML markup extensions.</Description>
     <PackageTags>wpf;icons;symbols;sf-symbols;xaml</PackageTags>
     <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/ruan-luidy/Znak</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!--  O que é óbvio pelo nome fica sem comentário  -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
@@ -21,7 +24,10 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Data\symbols.znak" LogicalName="Znak.symbols.znak" />
-    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <!--  O nuget.org não mostra imagem com caminho relativo: o pacote leva um README próprio, com os links absolutos  -->
+    <None Include="..\..\docs\nuget\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\docs\nuget\LICENSE.txt" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\Znak.Gallery\Assets\znak.png" Pack="true" PackagePath="\icon.png" Visible="false" />
   </ItemGroup>
 
 </Project>

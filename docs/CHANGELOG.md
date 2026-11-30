@@ -1,5 +1,9 @@
 # Novidades
 
+## 0.1.1
+
+- O pacote vai pro nuget.org (`dotnet add package Znak.Wpf`), com o ícone, um README próprio pra página dele e a licença com o aviso de que os SF Symbols são da Apple.
+
 ## 0.1.0
 
 - Os 4.491 SF Symbols (peso Bold, como a Apple desenha no corpo 28) num pacote só de 655 KB dentro da DLL. Cada um sai como `Geometry` congelada, montada na primeira vez que pedem e guardada.

@@ -1,8 +1,9 @@
 name: release
 
 # Tag vX.Y.Z: testa, empacota o Znak.Wpf, publica a vitrine num exe só (com o .NET dentro) e cria o release com os dois
-# e as novidades daquela versão, tiradas do docs/CHANGELOG.md. Com o secret NUGET_API_KEY o pacote vai também pro
-# nuget.org (sem ele, fica só no release).
+# e as novidades daquela versão, tiradas do docs/CHANGELOG.md. Com a variável NUGET_USER (o nome do perfil no
+# nuget.org) o pacote vai também pro nuget.org, pelo trusted publishing: sem chave guardada, o nuget.org confia neste
+# workflow e dá um token que vale uma hora. Sem a variável, fica só no release.
 on:
   push:
     tags: ['v*']
@@ -12,8 +13,7 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
-    env:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+      id-token: write
     steps:
       # a Uzor vem como submódulo (external/Uzor)
       - uses: actions/checkout@v4
@@ -52,6 +52,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${{ github.ref_name }}" artifacts/publish/Znak.Gallery.exe "artifacts/Znak.Wpf.$env:VERSION.nupkg" --title "Znak $env:VERSION" --notes-file artifacts/notes.md
 
+      - name: Login no nuget.org
+        id: nuget
+        if: vars.NUGET_USER != ''
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
       - name: nuget.org
-        if: env.NUGET_API_KEY != ''
-        run: dotnet nuget push "artifacts/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ env.NUGET_API_KEY }} --skip-duplicate
+        if: vars.NUGET_USER != ''
+        run: dotnet nuget push "artifacts/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget.outputs.NUGET_API_KEY }} --skip-duplicate
