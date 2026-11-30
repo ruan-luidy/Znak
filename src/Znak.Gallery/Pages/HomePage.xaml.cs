@@ -8,11 +8,11 @@ namespace Znak.Gallery.Pages
   {
     public const string Xmlns = "xmlns:znak=\"https://github.com/ruan-luidy/Znak\"";
 
-    public const string XamlSample = Xmlns + "\n\n<znak:SymbolIcon Symbol=\"HeartFill\" />\n<znak:SymbolIcon Symbol=\"gearshape.fill\"\n                 Size=\"16\" />";
+    public const string XamlSample = Xmlns + "\n<znak:SymbolIcon Symbol=\"HeartFill\" />\n<znak:SymbolIcon Symbol=\"gearshape.fill\" Size=\"16\" />";
 
-    public const string GeometrySample = "<Path Data=\"{znak:Sf TrashFill}\"\n      Stretch=\"Uniform\" />\n\n<Button hc:IconElement.Geometry=\n  \"{znak:Sf Bell, Framed=True}\" />";
+    public const string GeometrySample = "<Path Data=\"{znak:Sf TrashFill}\" Stretch=\"Uniform\" />\n<Button hc:IconElement.Geometry=\"{znak:Sf Bell, Framed=True}\" />";
 
-    public const string CodeSample = "var heart = Symbol.HeartFill.Geometry();\nvar svg = Symbol.Bolt.Svg();\n\nforeach (var s in Symbols.Search(\"arrow up\"))\n  Console.WriteLine(s.Name());";
+    public const string CodeSample = "var heart = Symbol.HeartFill.Geometry();\nvar svg = Symbol.Bolt.Svg();\nforeach (var s in Symbols.Search(\"arrow up\")) Console.WriteLine(s.Name());";
 
     // O mosaico do hero: símbolos de várias categorias, alguns no azul
     private static readonly Symbol[] MosaicSymbols =
@@ -45,6 +45,8 @@ namespace Znak.Gallery.Pages
     }
 
     public event EventHandler<SymbolCategory?>? Open;
+
+    public void ScrollToEnd() => Scroll.ScrollToEnd();
 
     private static long PackBytes()
     {

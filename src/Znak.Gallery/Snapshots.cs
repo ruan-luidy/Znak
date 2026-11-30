@@ -65,6 +65,10 @@ namespace Znak.Gallery
         browse.Query = "zzzzqq";
         await Shot(window, folder, $"{theme}-06-vazio").ConfigureAwait(true);
         browse.Query = "";
+
+        window.ShowOverview();
+        window.HomePage.ScrollToEnd();
+        await Shot(window, folder, $"{theme}-09-como-usar").ConfigureAwait(true);
       }
 
       // A janela estreita, no mínimo que ela deixa

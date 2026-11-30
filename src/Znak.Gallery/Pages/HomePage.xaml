@@ -60,7 +60,10 @@
     </Style>
   </UserControl.Resources>
 
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+  <ScrollViewer
+    x:Name="Scroll"
+    HorizontalScrollBarVisibility="Disabled"
+    VerticalScrollBarVisibility="Auto">
     <StackPanel MaxWidth="1180" Margin="24,20,24,24">
 
       <!--
@@ -289,47 +292,72 @@
       </ItemsControl>
 
       <TextBlock Style="{StaticResource HomeSection}" Text="{x:Static gallery:Text.HowToUse}" />
-      <UniformGrid
-        Margin="0,0,-10,0"
-        Columns="3"
-        Rows="1">
-        <Border Margin="0,0,10,0" Style="{StaticResource SurfaceCard}">
-          <StackPanel>
-            <TextBlock
-              Margin="0,0,0,10"
-              FontWeight="SemiBold"
-              Foreground="{DynamicResource PrimaryTextBrush}"
-              Text="{x:Static gallery:Text.UseXaml}" />
-            <Border Style="{StaticResource CodeBlock}">
-              <TextBlock Style="{StaticResource CodeText}" Text="{x:Static pages:HomePage.XamlSample}" />
-            </Border>
-          </StackPanel>
-        </Border>
-        <Border Margin="0,0,10,0" Style="{StaticResource SurfaceCard}">
-          <StackPanel>
-            <TextBlock
-              Margin="0,0,0,10"
-              FontWeight="SemiBold"
-              Foreground="{DynamicResource PrimaryTextBrush}"
-              Text="{x:Static gallery:Text.UseGeometry}" />
-            <Border Style="{StaticResource CodeBlock}">
-              <TextBlock Style="{StaticResource CodeText}" Text="{x:Static pages:HomePage.GeometrySample}" />
-            </Border>
-          </StackPanel>
-        </Border>
-        <Border Margin="0,0,10,0" Style="{StaticResource SurfaceCard}">
-          <StackPanel>
-            <TextBlock
-              Margin="0,0,0,10"
-              FontWeight="SemiBold"
-              Foreground="{DynamicResource PrimaryTextBrush}"
-              Text="{x:Static gallery:Text.UseCode}" />
-            <Border Style="{StaticResource CodeBlock}">
-              <TextBlock Style="{StaticResource CodeText}" Text="{x:Static pages:HomePage.CodeSample}" />
-            </Border>
-          </StackPanel>
-        </Border>
-      </UniformGrid>
+      <!--  Uma linha por jeito de usar: o código na largura toda, sem quebrar no meio da palavra  -->
+      <Border
+        Margin="0,0,0,8"
+        Style="{StaticResource SurfaceCard}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock
+            Margin="4,8,16,0"
+            FontWeight="SemiBold"
+            Foreground="{DynamicResource PrimaryTextBrush}"
+            Text="{x:Static gallery:Text.UseXaml}"
+            TextWrapping="Wrap" />
+          <Border
+            Grid.Column="1"
+            Margin="0"
+            Style="{StaticResource CodeBlock}">
+            <TextBlock Style="{StaticResource CodeText}" Text="{x:Static pages:HomePage.XamlSample}" />
+          </Border>
+        </Grid>
+      </Border>
+      <Border
+        Margin="0,0,0,8"
+        Style="{StaticResource SurfaceCard}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock
+            Margin="4,8,16,0"
+            FontWeight="SemiBold"
+            Foreground="{DynamicResource PrimaryTextBrush}"
+            Text="{x:Static gallery:Text.UseGeometry}"
+            TextWrapping="Wrap" />
+          <Border
+            Grid.Column="1"
+            Margin="0"
+            Style="{StaticResource CodeBlock}">
+            <TextBlock Style="{StaticResource CodeText}" Text="{x:Static pages:HomePage.GeometrySample}" />
+          </Border>
+        </Grid>
+      </Border>
+      <Border
+        Style="{StaticResource SurfaceCard}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock
+            Margin="4,8,16,0"
+            FontWeight="SemiBold"
+            Foreground="{DynamicResource PrimaryTextBrush}"
+            Text="{x:Static gallery:Text.UseCode}"
+            TextWrapping="Wrap" />
+          <Border
+            Grid.Column="1"
+            Margin="0"
+            Style="{StaticResource CodeBlock}">
+            <TextBlock Style="{StaticResource CodeText}" Text="{x:Static pages:HomePage.CodeSample}" />
+          </Border>
+        </Grid>
+      </Border>
 
       <TextBlock
         Margin="2,18,0,0"
