@@ -19,6 +19,9 @@ namespace Znak.Gallery
     {
       InitializeComponent();
       ApplyBackdrop(snapshots);
+      EventHandler sync = (_, _) => SyncBackdrop();
+      ThemeService.Changed += sync;
+      Closed += (_, _) => ThemeService.Changed -= sync;
 
       Browse = new BrowseViewModel();
       BrowsePage = new BrowsePage { DataContext = Browse };
@@ -96,6 +99,17 @@ namespace Znak.Gallery
       }
 
       SetResourceReference(BackgroundProperty, "Window.FallbackBrush");
+    }
+
+    // O Mica pinta no tema do DWM, não no do app: sem avisar, o fundo fica escuro debaixo das camadas do tema claro
+    private void SyncBackdrop()
+    {
+      if (SystemBackdropType != BackdropType.Mica)
+        return;
+      if (ThemeService.IsDark)
+        MicaHelper.ApplyDarkMode(this);
+      else
+        MicaHelper.RemoveDarkMode(this);
     }
 
     private void Theme_Click(object sender, RoutedEventArgs e) => ThemeService.Switch(!ThemeService.IsDark);
