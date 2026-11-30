@@ -10,6 +10,10 @@ extensions. The Bold weight, as Apple draws it at 28 pt, in a 655 KB pack inside
 
 ## Usage
 
+```
+dotnet add package Znak.Wpf
+```
+
 ```xml
 xmlns:znak="https://github.com/ruan-luidy/Znak"
 

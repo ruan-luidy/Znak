@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ruan-luidy/Znak/releases/latest"><img src="https://img.shields.io/github/v/release/ruan-luidy/Znak?label=download&color=3778bf" alt="Última versão"></a>
+  <a href="https://www.nuget.org/packages/Znak.Wpf"><img src="https://img.shields.io/nuget/v/Znak.Wpf?label=nuget&color=3778bf" alt="NuGet"></a>
+  <a href="https://github.com/ruan-luidy/Znak/releases/latest"><img src="https://img.shields.io/github/v/release/ruan-luidy/Znak?label=vitrine&color=3778bf" alt="Última versão"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3778bf" alt="Windows 10 e 11">
   <img src="https://img.shields.io/badge/.NET-8%20%7C%2010-512bd4" alt=".NET 8 e 10">
   <img src="https://img.shields.io/badge/depend%C3%AAncias-nenhuma-5cc41c" alt="Sem dependências">
@@ -49,27 +50,20 @@ conjunto inteiro). Funciona, mas cada ícone vira um `Path` que você dimensiona
 
 ## Instalar
 
-O Znak ainda não está no NuGet. Dois jeitos de usar:
-
-**O pacote do release.** Baixe o `Znak.Wpf.<versão>.nupkg` do
-[último release](https://github.com/ruan-luidy/Znak/releases/latest), ponha numa pasta `packages` do lado da sua
-solução e crie um `nuget.config` junto:
-
-```xml
-<configuration>
-  <packageSources>
-    <add key="local" value="packages" />
-  </packageSources>
-</configuration>
-```
-
-e depois
+Pelo [NuGet](https://www.nuget.org/packages/Znak.Wpf):
 
 ```
 dotnet add package Znak.Wpf
 ```
 
-**O código, como submódulo.**
+ou, no `.csproj`:
+
+```xml
+<PackageReference Include="Znak.Wpf" Version="0.1.1" />
+```
+
+O `.nupkg` também vai em cada [release](https://github.com/ruan-luidy/Znak/releases/latest). Pra compilar a partir do
+código, como submódulo:
 
 ```
 git submodule add https://github.com/ruan-luidy/Znak external/Znak
@@ -84,7 +78,7 @@ pacote de ícones.
 
 ## Começo rápido
 
-1. Ponha o namespace na janela ou no user control:
+1. `dotnet add package Znak.Wpf` e ponha o namespace na janela ou no user control:
 
    ```xml
    xmlns:znak="https://github.com/ruan-luidy/Znak"

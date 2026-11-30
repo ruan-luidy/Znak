@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ruan-luidy/Znak/releases/latest"><img src="https://img.shields.io/github/v/release/ruan-luidy/Znak?label=download&color=3778bf" alt="Latest release"></a>
+  <a href="https://www.nuget.org/packages/Znak.Wpf"><img src="https://img.shields.io/nuget/v/Znak.Wpf?label=nuget&color=3778bf" alt="NuGet"></a>
+  <a href="https://github.com/ruan-luidy/Znak/releases/latest"><img src="https://img.shields.io/github/v/release/ruan-luidy/Znak?label=gallery&color=3778bf" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3778bf" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/.NET-8%20%7C%2010-512bd4" alt=".NET 8 and 10">
   <img src="https://img.shields.io/badge/dependencies-none-5cc41c" alt="No dependencies">
@@ -49,27 +50,20 @@ the whole set). It works, but every icon is a `Path` you size and color by hand:
 
 ## Install
 
-Znak isn't on NuGet yet. Two ways to get it:
-
-**The package from the release.** Download `Znak.Wpf.<version>.nupkg` from the
-[latest release](https://github.com/ruan-luidy/Znak/releases/latest), drop it in a `packages` folder next to your
-solution and add a `nuget.config` beside it:
-
-```xml
-<configuration>
-  <packageSources>
-    <add key="local" value="packages" />
-  </packageSources>
-</configuration>
-```
-
-then
+From [NuGet](https://www.nuget.org/packages/Znak.Wpf):
 
 ```
 dotnet add package Znak.Wpf
 ```
 
-**The source, as a submodule.**
+or, in the `.csproj`:
+
+```xml
+<PackageReference Include="Znak.Wpf" Version="0.1.1" />
+```
+
+The `.nupkg` is also attached to every [release](https://github.com/ruan-luidy/Znak/releases/latest). To build from the
+source instead, as a submodule:
 
 ```
 git submodule add https://github.com/ruan-luidy/Znak external/Znak
@@ -83,7 +77,7 @@ It needs .NET 8 or later on Windows (`net8.0-windows` and up) with WPF, and noth
 
 ## Quick start
 
-1. Add the namespace to your window or user control:
+1. `dotnet add package Znak.Wpf`, then add the namespace to your window or user control:
 
    ```xml
    xmlns:znak="https://github.com/ruan-luidy/Znak"
