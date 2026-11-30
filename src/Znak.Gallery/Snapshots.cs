@@ -1,0 +1,119 @@
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Uzor.Wpf.Services;
+using Znak.Gallery.Browse;
+
+namespace Znak.Gallery
+{
+  // A foto de tudo sem aparecer na tela de ninguém (Znak.Gallery.exe --snapshots pasta [--lang en]): a janela abre fora
+  // da área visível, sem barra de tarefas e sem poder ser ativada, e cada cena vira PNG, no escuro e no claro.
+  internal static class Snapshots
+  {
+    private const int ExStyle = -20;
+    private const nint NoActivate = 0x08000000;
+    private const nint ToolWindow = 0x00000080;
+
+    public static async Task RunAsync(MainWindow window, string folder)
+    {
+      Directory.CreateDirectory(folder);
+      var log = new List<string>();
+      window.WindowStartupLocation = WindowStartupLocation.Manual;
+      window.Left = -32000;
+      window.Top = -32000;
+      window.ShowActivated = false;
+      window.ShowInTaskbar = false;
+      // Lançada do terminal a janela ganha o direito de ir pra frente: sem poder ser ativada, não toma o foco de ninguém
+      window.SourceInitialized += (_, _) =>
+      {
+        var handle = new WindowInteropHelper(window).Handle;
+        SetWindowLongPtr(handle, ExStyle, GetWindowLongPtr(handle, ExStyle) | NoActivate | ToolWindow);
+      };
+      window.Show();
+      await Task.Delay(800).ConfigureAwait(true);
+
+      var browse = window.Browse;
+      foreach (var dark in new[] { true, false })
+      {
+        ThemeService.Apply(dark);
+        var theme = dark ? "escuro" : "claro";
+
+        window.ShowOverview();
+        await Shot(window, folder, $"{theme}-01-inicio").ConfigureAwait(true);
+
+        window.ShowCategory(null);
+        await Shot(window, folder, $"{theme}-02-todos").ConfigureAwait(true);
+
+        window.ShowCategory(SymbolCategory.Weather);
+        await Select(window, Symbol.CloudSunRainFill).ConfigureAwait(true);
+        await Shot(window, folder, $"{theme}-03-clima").ConfigureAwait(true);
+
+        window.ShowCategory(null);
+        browse.Query = Text.English ? "arrow up" : "seta pra cima";
+        await Shot(window, folder, $"{theme}-04-busca").ConfigureAwait(true);
+
+        window.ShowCategory(SymbolCategory.Health);
+        browse.Size = GlyphSize.Large;
+        await Select(window, Symbol.HeartFill).ConfigureAwait(true);
+        await Shot(window, folder, $"{theme}-05-grande").ConfigureAwait(true);
+        browse.Size = GlyphSize.Medium;
+
+        window.ShowCategory(null);
+        browse.Query = "zzzzqq";
+        await Shot(window, folder, $"{theme}-06-vazio").ConfigureAwait(true);
+        browse.Query = "";
+      }
+
+      // A janela estreita, no mínimo que ela deixa
+      ThemeService.Apply(dark: true);
+      window.Width = window.MinWidth;
+      window.ShowCategory(SymbolCategory.Arrows);
+      await Shot(window, folder, "escuro-07-estreito").ConfigureAwait(true);
+      window.ShowOverview();
+      await Shot(window, folder, "escuro-08-inicio-estreito").ConfigureAwait(true);
+
+      var handle = new WindowInteropHelper(window).Handle;
+      log.Add($"Janela do Znak na frente: {GetForegroundWindow() == handle}");
+      await File.WriteAllLinesAsync(Path.Combine(folder, "snapshots.log"), log).ConfigureAwait(true);
+      window.Close();
+    }
+
+    private static async Task Select(MainWindow window, Symbol symbol)
+    {
+      await Task.Delay(300).ConfigureAwait(true);
+      var item = window.Browse.Results.FirstOrDefault(i => i.Symbol == symbol);
+      window.Browse.SelectCommand.Execute(item);
+      window.BrowsePage.ShowSelected();
+    }
+
+    private static async Task Shot(Window window, string folder, string name)
+    {
+      await Task.Delay(700).ConfigureAwait(true);
+      window.UpdateLayout();
+      var dpi = VisualTreeHelper.GetDpi(window);
+      var bitmap = new RenderTargetBitmap(
+        (int)Math.Ceiling(window.ActualWidth * dpi.DpiScaleX),
+        (int)Math.Ceiling(window.ActualHeight * dpi.DpiScaleY),
+        dpi.PixelsPerInchX,
+        dpi.PixelsPerInchY,
+        PixelFormats.Pbgra32);
+      bitmap.Render(window);
+      var encoder = new PngBitmapEncoder();
+      encoder.Frames.Add(BitmapFrame.Create(bitmap));
+      using var file = File.Create(Path.Combine(folder, name + ".png"));
+      encoder.Save(file);
+    }
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern nint GetWindowLongPtr(nint window, int index);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    private static extern nint SetWindowLongPtr(nint window, int index, nint value);
+
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
+  }
+}

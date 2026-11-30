@@ -7,7 +7,7 @@ namespace Znak.Gallery
 {
   public partial class App : Application
   {
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
       base.OnStartup(e);
       if (Option(e.Args, "--lang") is { } lang)
@@ -21,8 +21,15 @@ namespace Znak.Gallery
         new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(Text.Culture.IetfLanguageTag)));
 
       ThemeService.Apply(dark: true);
-      var window = new MainWindow();
+      var folder = Option(e.Args, "--snapshots");
+      var window = new MainWindow(snapshots: folder is not null);
       MainWindow = window;
+      if (folder is not null)
+      {
+        await Snapshots.RunAsync(window, folder).ConfigureAwait(true);
+        return;
+      }
+
       window.Show();
     }
 
