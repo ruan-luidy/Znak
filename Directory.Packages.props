@@ -1,0 +1,20 @@
+<Project>
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!--  Só a vitrine usa: HandyControls, Phosphor e o Toolkit nas mesmas versões da Uzor (external/Uzor/Directory.Packages.props)  -->
+  <ItemGroup>
+    <PackageVersion Include="HandyControls" Version="3.6.0" />
+    <PackageVersion Include="MahApps.Metro.IconPacks.PhosphorIcons" Version="6.2.1" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+</Project>

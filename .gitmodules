@@ -1,0 +1,4 @@
+[submodule "external/Uzor"]
+	path = external/Uzor
+	url = https://github.com/ruan-luidy/Uzor.git
+	branch = negativo

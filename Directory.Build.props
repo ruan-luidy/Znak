@@ -1,0 +1,21 @@
+<Project>
+
+  <!--  A versão do Znak mora só aqui  -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Product>Znak</Product>
+    <Authors>Ruan Melo</Authors>
+    <Copyright>© 2026 Ruan Melo</Copyright>
+    <RepositoryUrl>https://github.com/ruan-luidy/Znak</RepositoryUrl>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <NuGetAudit>true</NuGetAudit>
+  </PropertyGroup>
+
+</Project>
