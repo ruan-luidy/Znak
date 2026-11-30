@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Znak.Wpf/Znak.Wpf.csproj" />
+    <Project Path="src/Znak.Gallery/Znak.Gallery.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Znak.Wpf.Tests/Znak.Wpf.Tests.csproj" />

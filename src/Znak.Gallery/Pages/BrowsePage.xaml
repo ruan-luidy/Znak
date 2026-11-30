@@ -1,0 +1,391 @@
+<UserControl
+  x:Class="Znak.Gallery.Pages.BrowsePage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:browse="clr-namespace:Znak.Gallery.Browse"
+  xmlns:gallery="clr-namespace:Znak.Gallery"
+  xmlns:hc="https://handyorg.github.io/handycontrol"
+  xmlns:uzor="https://github.com/ruan-luidy/Uzor"
+  xmlns:znak="https://github.com/ruan-luidy/Znak"
+  PreviewKeyDown="Page_PreviewKeyDown">
+
+  <UserControl.Resources>
+    <!--  A célula da grade: o fundo só aparece no mouse e no escolhido (o azul apagado do painel lateral)  -->
+    <Style x:Key="GlyphCell" TargetType="Button">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border
+              x:Name="Cell"
+              Margin="2"
+              Background="Transparent"
+              CornerRadius="{StaticResource Radius.Lg}">
+              <ContentPresenter />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Cell" Property="Background" Value="{DynamicResource Hover.RowBrush}" />
+              </Trigger>
+              <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter TargetName="Cell" Property="Background" Value="{DynamicResource Nav.SelectedBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+              </DataTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!--  A linha da lista sem nada do ListBox em volta: a seleção é da célula  -->
+    <Style x:Key="BareRow" TargetType="ListBoxItem">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <ContentPresenter />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style
+      x:Key="SectionTitle"
+      BasedOn="{StaticResource SettingSection}"
+      TargetType="TextBlock">
+      <Setter Property="Margin" Value="0,18,0,8" />
+    </Style>
+
+    <Style x:Key="SizeLabel" TargetType="TextBlock">
+      <Setter Property="Margin" Value="0,6,0,0" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="Foreground" Value="{DynamicResource ThirdlyTextBrush}" />
+    </Style>
+  </UserControl.Resources>
+
+  <Grid Margin="20,16,16,0">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="316" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!--  O cabeçalho: o ícone da categoria no quadradinho azul, o nome e quantos símbolos a busca deixou  -->
+    <DockPanel Margin="0,0,0,14">
+      <Border
+        Margin="0,0,12,0"
+        VerticalAlignment="Center"
+        Style="{StaticResource IconTile}">
+        <znak:SymbolIcon Size="20" Symbol="{Binding TitleIcon}" />
+      </Border>
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock
+          FontSize="{StaticResource HeadFontSize}"
+          FontWeight="SemiBold"
+          Foreground="{DynamicResource PrimaryTextBrush}"
+          Text="{Binding Title}"
+          TextTrimming="CharacterEllipsis" />
+        <TextBlock
+          Margin="0,1,0,0"
+          Style="{StaticResource CaptionText}"
+          Text="{Binding CountText}" />
+      </StackPanel>
+    </DockPanel>
+
+    <!--  Uma faixa: a busca sem rótulo, contorno ou preenchido (o círculo meio cheio é os dois) e o tamanho da grade  -->
+    <DockPanel Grid.Row="1" Margin="0,0,0,10">
+      <Border
+        Margin="8,0,0,0"
+        DockPanel.Dock="Right"
+        Style="{StaticResource SegmentedGroup}">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton
+            IsChecked="{Binding Size, Converter={StaticResource Is}, ConverterParameter={x:Static browse:GlyphSize.Small}}"
+            Style="{StaticResource SegmentedRadio}"
+            ToolTip="{x:Static gallery:Text.SizeSmall}">
+            <znak:SymbolIcon FontSize="11" Symbol="SquareGrid4x3Fill" />
+          </RadioButton>
+          <RadioButton
+            IsChecked="{Binding Size, Converter={StaticResource Is}, ConverterParameter={x:Static browse:GlyphSize.Medium}}"
+            Style="{StaticResource SegmentedRadio}"
+            ToolTip="{x:Static gallery:Text.SizeMedium}">
+            <znak:SymbolIcon FontSize="11" Symbol="SquareGrid3x3Fill" />
+          </RadioButton>
+          <RadioButton
+            IsChecked="{Binding Size, Converter={StaticResource Is}, ConverterParameter={x:Static browse:GlyphSize.Large}}"
+            Style="{StaticResource SegmentedRadio}"
+            ToolTip="{x:Static gallery:Text.SizeLarge}">
+            <znak:SymbolIcon FontSize="11" Symbol="SquareGrid2x2Fill" />
+          </RadioButton>
+        </StackPanel>
+      </Border>
+      <Border
+        Margin="8,0,0,0"
+        DockPanel.Dock="Right"
+        Style="{StaticResource SegmentedGroup}">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton
+            IsChecked="{Binding Fill, Converter={StaticResource Is}, ConverterParameter={x:Static browse:FillFilter.All}}"
+            Style="{StaticResource SegmentedRadio}"
+            ToolTip="{x:Static gallery:Text.FilterAll}">
+            <znak:SymbolIcon FontSize="11" Symbol="CircleLefthalfFilled" />
+          </RadioButton>
+          <RadioButton
+            IsChecked="{Binding Fill, Converter={StaticResource Is}, ConverterParameter={x:Static browse:FillFilter.Outline}}"
+            Style="{StaticResource SegmentedRadio}"
+            ToolTip="{x:Static gallery:Text.FilterOutline}">
+            <znak:SymbolIcon FontSize="11" Symbol="Circle" />
+          </RadioButton>
+          <RadioButton
+            IsChecked="{Binding Fill, Converter={StaticResource Is}, ConverterParameter={x:Static browse:FillFilter.Filled}}"
+            Style="{StaticResource SegmentedRadio}"
+            ToolTip="{x:Static gallery:Text.FilterFill}">
+            <znak:SymbolIcon FontSize="11" Symbol="CircleFill" />
+          </RadioButton>
+        </StackPanel>
+      </Border>
+      <hc:TextBox
+        x:Name="SearchBox"
+        Width="NaN"
+        MinWidth="120"
+        hc:InfoElement.Placeholder="{x:Static gallery:Text.SearchPlaceholder}"
+        Style="{StaticResource SearchBox}"
+        Text="{Binding Query, UpdateSourceTrigger=PropertyChanged, Delay=120}" />
+    </DockPanel>
+
+    <!--  A grade: a lista virtualiza por linha e cada linha tem quantas células couberem na largura  -->
+    <ListBox
+      x:Name="Grid"
+      Grid.Row="2"
+      Padding="0,0,0,16"
+      Background="Transparent"
+      BorderThickness="0"
+      ItemContainerStyle="{StaticResource BareRow}"
+      ItemsSource="{Binding Rows}"
+      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+      SizeChanged="Grid_SizeChanged"
+      VirtualizingPanel.IsVirtualizing="True"
+      VirtualizingPanel.ScrollUnit="Pixel"
+      VirtualizingPanel.VirtualizationMode="Recycling">
+      <ListBox.ItemTemplate>
+        <DataTemplate DataType="{x:Type browse:SymbolRow}">
+          <ItemsControl Focusable="False" ItemsSource="{Binding Items}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type browse:SymbolItem}">
+                <Button
+                  Width="{Binding DataContext.CellWidth, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                  Height="{Binding DataContext.CellHeight, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                  Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                  CommandParameter="{Binding}"
+                  Style="{StaticResource GlyphCell}"
+                  ToolTip="{Binding Name}">
+                  <DockPanel Margin="6,12,6,6">
+                    <TextBlock
+                      Margin="0,8,0,0"
+                      DockPanel.Dock="Bottom"
+                      FontSize="11"
+                      Foreground="{DynamicResource SecondaryTextBrush}"
+                      LineStackingStrategy="BlockLineHeight"
+                      LineHeight="14"
+                      MaxHeight="28"
+                      Text="{Binding WrappedName}"
+                      TextAlignment="Center"
+                      TextTrimming="CharacterEllipsis"
+                      TextWrapping="Wrap" />
+                    <znak:SymbolIcon Size="{Binding DataContext.IconSize, RelativeSource={RelativeSource AncestorType=ListBox}}" Symbol="{Binding Symbol}" />
+                  </DockPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <uzor:EmptyState
+      Grid.Row="2"
+      Margin="0,0,0,60"
+      Icon="{znak:Sf MagnifyingglassCircle, Framed=True}"
+      Text="{x:Static gallery:Text.EmptyText}"
+      Title="{x:Static gallery:Text.EmptyTitle}"
+      Visibility="{Binding IsEmpty, Converter={StaticResource Boolean2VisibilityConverter}}" />
+
+    <!--  O escolhido: a prévia grande, o nome, os tamanhos, no meio do texto e o que copiar  -->
+    <Border
+      Grid.RowSpan="3"
+      Grid.Column="1"
+      Margin="16,0,0,16"
+      Padding="0"
+      DataContext="{Binding Selected}"
+      Style="{StaticResource SurfaceCard}"
+      Visibility="{Binding Converter={StaticResource Object2VisibilityConverter}}">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16">
+          <Border
+            Height="176"
+            Background="{DynamicResource Button.BackgroundBrush}"
+            CornerRadius="{StaticResource Radius.Lg}">
+            <znak:SymbolIcon
+              x:Name="Preview"
+              Foreground="{DynamicResource PrimaryTextBrush}"
+              Size="104"
+              Symbol="{Binding Symbol}" />
+          </Border>
+
+          <DockPanel Margin="0,14,0,0">
+            <Button
+              Margin="8,0,0,0"
+              VerticalAlignment="Top"
+              hc:IconElement.Geometry="{znak:Sf DocOnDoc, Framed=True}"
+              Command="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+              CommandParameter="name"
+              DockPanel.Dock="Right"
+              Style="{StaticResource Action.Icon.Small}"
+              ToolTip="{x:Static gallery:Text.CopyName}" />
+            <TextBlock
+              FontSize="{StaticResource FontSize.Lg}"
+              FontWeight="SemiBold"
+              Foreground="{DynamicResource PrimaryTextBrush}"
+              Text="{Binding WrappedName}"
+              TextWrapping="Wrap" />
+          </DockPanel>
+          <TextBlock
+            Margin="0,4,0,0"
+            FontFamily="{StaticResource FontFamily.Code}"
+            Style="{StaticResource CaptionText}"
+            Text="{Binding EnumName}" />
+          <TextBlock
+            Margin="0,8,0,0"
+            Style="{StaticResource CaptionText}"
+            Text="{Binding Category}" />
+          <TextBlock
+            Margin="0,2,0,0"
+            Style="{StaticResource CaptionText}"
+            Text="{Binding SizeText}" />
+
+          <TextBlock Style="{StaticResource SectionTitle}" Text="{x:Static gallery:Text.Sizes}" />
+          <UniformGrid
+            Columns="6"
+            Rows="1"
+            TextElement.Foreground="{DynamicResource PrimaryTextBrush}">
+            <StackPanel VerticalAlignment="Bottom">
+              <znak:SymbolIcon Size="12" Symbol="{Binding Symbol}" />
+              <TextBlock Style="{StaticResource SizeLabel}" Text="12" />
+            </StackPanel>
+            <StackPanel VerticalAlignment="Bottom">
+              <znak:SymbolIcon Size="16" Symbol="{Binding Symbol}" />
+              <TextBlock Style="{StaticResource SizeLabel}" Text="16" />
+            </StackPanel>
+            <StackPanel VerticalAlignment="Bottom">
+              <znak:SymbolIcon Size="20" Symbol="{Binding Symbol}" />
+              <TextBlock Style="{StaticResource SizeLabel}" Text="20" />
+            </StackPanel>
+            <StackPanel VerticalAlignment="Bottom">
+              <znak:SymbolIcon Size="24" Symbol="{Binding Symbol}" />
+              <TextBlock Style="{StaticResource SizeLabel}" Text="24" />
+            </StackPanel>
+            <StackPanel VerticalAlignment="Bottom">
+              <znak:SymbolIcon Size="32" Symbol="{Binding Symbol}" />
+              <TextBlock Style="{StaticResource SizeLabel}" Text="32" />
+            </StackPanel>
+            <StackPanel VerticalAlignment="Bottom">
+              <znak:SymbolIcon Size="40" Symbol="{Binding Symbol}" />
+              <TextBlock Style="{StaticResource SizeLabel}" Text="40" />
+            </StackPanel>
+          </UniformGrid>
+
+          <TextBlock Style="{StaticResource SectionTitle}" Text="{x:Static gallery:Text.InText}" />
+          <StackPanel Orientation="Horizontal" TextElement.Foreground="{DynamicResource PrimaryTextBrush}">
+            <znak:SymbolIcon Margin="0,0,6,0" Symbol="{Binding Symbol}" />
+            <TextBlock VerticalAlignment="Center" Text="{x:Static gallery:Text.InTextSample}" />
+          </StackPanel>
+          <StackPanel
+            Margin="0,6,0,0"
+            Orientation="Horizontal"
+            TextElement.FontSize="20"
+            TextElement.Foreground="{DynamicResource PrimaryBrush}">
+            <znak:SymbolIcon Margin="0,0,8,0" Symbol="{Binding Symbol}" />
+            <TextBlock VerticalAlignment="Center" Text="{x:Static gallery:Text.InTextSample}" />
+          </StackPanel>
+
+          <TextBlock Style="{StaticResource SectionTitle}" Text="{x:Static gallery:Text.Usage}" />
+          <Border Style="{StaticResource CodeBlock}">
+            <DockPanel>
+              <Button
+                Margin="6,-3,-4,-3"
+                VerticalAlignment="Top"
+                hc:IconElement.Geometry="{znak:Sf DocOnDoc, Framed=True}"
+                Command="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                CommandParameter="xaml"
+                DockPanel.Dock="Right"
+                Style="{StaticResource Action.Icon.Small}"
+                ToolTip="{x:Static gallery:Text.Copy}" />
+              <TextBlock Style="{StaticResource CodeText}" Text="{Binding XamlSnippet}" />
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource CodeBlock}">
+            <DockPanel>
+              <Button
+                Margin="6,-3,-4,-3"
+                VerticalAlignment="Top"
+                hc:IconElement.Geometry="{znak:Sf DocOnDoc, Framed=True}"
+                Command="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                CommandParameter="geometry"
+                DockPanel.Dock="Right"
+                Style="{StaticResource Action.Icon.Small}"
+                ToolTip="{x:Static gallery:Text.Copy}" />
+              <TextBlock Style="{StaticResource CodeText}" Text="{Binding GeometrySnippet}" />
+            </DockPanel>
+          </Border>
+          <Border Style="{StaticResource CodeBlock}">
+            <DockPanel>
+              <Button
+                Margin="6,-3,-4,-3"
+                VerticalAlignment="Top"
+                hc:IconElement.Geometry="{znak:Sf DocOnDoc, Framed=True}"
+                Command="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                CommandParameter="code"
+                DockPanel.Dock="Right"
+                Style="{StaticResource Action.Icon.Small}"
+                ToolTip="{x:Static gallery:Text.Copy}" />
+              <TextBlock Style="{StaticResource CodeText}" Text="{Binding CodeSnippet}" />
+            </DockPanel>
+          </Border>
+          <UniformGrid
+            Margin="0,4,0,0"
+            Columns="2"
+            Rows="1">
+            <Button
+              Margin="0,0,4,0"
+              HorizontalAlignment="Stretch"
+              hc:IconElement.Geometry="{znak:Sf ChevronLeftForwardslashChevronRight, Framed=True}"
+              Command="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+              CommandParameter="svg"
+              Content="{x:Static gallery:Text.CopySvg}"
+              Style="{StaticResource Action}" />
+            <Button
+              Margin="4,0,0,0"
+              HorizontalAlignment="Stretch"
+              hc:IconElement.Geometry="{znak:Sf Scribble, Framed=True}"
+              Command="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+              CommandParameter="path"
+              Content="{x:Static gallery:Text.CopyPath}"
+              Style="{StaticResource Action}" />
+          </UniformGrid>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,46 @@
+<!--
+  A vitrine do Znak: os 4491 símbolos por categoria e busca, o escolhido em todos os tamanhos com o XAML pra copiar, no
+  molde da Uzor (external/Uzor). Com a opção snapshots na linha de comando, fotografa tudo fora da tela.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RollForward>Major</RollForward>
+    <RootNamespace>Znak.Gallery</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\znak.ico</ApplicationIcon>
+    <!--  CA1822: handler do XAML não pode virar static  -->
+    <NoWarn>$(NoWarn);CA1822</NoWarn>
+  </PropertyGroup>
+
+  <!--  Um exe só, com o .NET dentro: dotnet publish -p:Distribuir=true  -->
+  <PropertyGroup Condition="'$(Distribuir)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="HandyControls" />
+    <PackageReference Include="MahApps.Metro.IconPacks.PhosphorIcons" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Znak.Wpf\Znak.Wpf.csproj" />
+    <ProjectReference Include="..\..\external\Uzor\src\Uzor.Wpf\Uzor.Wpf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\znak.ico" />
+    <Resource Include="Assets\znak.png" />
+  </ItemGroup>
+
+</Project>
