@@ -23,7 +23,7 @@ namespace Znak.Gallery
       SymbolCategory.Home => Symbol.HouseFill,
       SymbolCategory.Fitness => Symbol.FigureRun,
       SymbolCategory.Nature => Symbol.LeafFill,
-      SymbolCategory.Editing => Symbol.PencilTipCropCircle,
+      SymbolCategory.Editing => Symbol.PencilTip,
       SymbolCategory.TextFormatting => Symbol.Textformat,
       SymbolCategory.Media => Symbol.PlayRectangleFill,
       SymbolCategory.Keyboard => Symbol.Command,
