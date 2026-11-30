@@ -92,6 +92,23 @@ namespace Znak.Gallery
       "Os SF Symbols são da Apple, e a licença deles cobre apps nas plataformas da Apple.",
       "SF Symbols belong to Apple, and their license covers apps on Apple platforms.");
 
+    public static string GuideText => Pick("No corpo do texto: a cor e o tamanho vêm de quem está em volta", "Sized like text: color and size come from around it");
+
+    public static string GuideSize => Pick("Com Size: todos no mesmo quadrado, no mesmo corpo", "With Size: every symbol in the same square, at the same optical size");
+
+    public static string GuideTight => Pick("Stretch=\"Uniform\": cada um enche a caixa", "Stretch=\"Uniform\": each one fills the box");
+
+    public static string GuideFramed => Pick("Framed=True: todos no mesmo tamanho", "Framed=True: all at the same size");
+
+    public static string GuideSamples(int i) => i switch
+    {
+      0 => Pick("Configurações", "Settings"),
+      1 => Pick("Enviar", "Send"),
+      2 => Pick("Favoritos", "Favorites"),
+      3 => Pick("Compartilhar", "Share"),
+      _ => Pick("Apagar", "Delete"),
+    };
+
     public static string Count(int count) => Pick($"{count:N0} símbolos", $"{count:N0} symbols");
 
     public static string Drawing(double width, double height) => Pick(

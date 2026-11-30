@@ -2,6 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -108,7 +109,115 @@ namespace Znak.Gallery
       await Select(window, Symbol.HeartFill).ConfigureAwait(true);
       await Framed(window, folder, "light").ConfigureAwait(true);
 
+      // A figura do guia, no tema do GitHub de quem lê
+      SaveCard(Guide(window), Path.Combine(folder, "guide-light.png"));
+      ThemeService.Apply(dark: true);
+      await Task.Delay(300).ConfigureAwait(true);
+      SaveCard(Guide(window), Path.Combine(folder, "guide-dark.png"));
+
       window.Close();
+    }
+
+    // Os três jeitos de dimensionar: no corpo do texto, num quadrado fixo e como Geometry, justa ou no quadro
+    private static FrameworkElement Guide(Window window)
+    {
+      var panel = new StackPanel { Width = 720, Margin = new Thickness(28, 6, 28, 22) };
+      panel.SetResourceReference(TextElement.ForegroundProperty, "PrimaryTextBrush");
+
+      panel.Children.Add(Title(Text.GuideText, "<znak:SymbolIcon Symbol=\"GearshapeFill\" />"));
+      var text = new WrapPanel();
+      var samples = new[] { (13.0, Symbol.GearshapeFill), (17.0, Symbol.PaperplaneFill), (22.0, Symbol.HeartFill) };
+      for (var i = 0; i < samples.Length; i++)
+      {
+        var (size, symbol) = samples[i];
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 28, 0), VerticalAlignment = VerticalAlignment.Center };
+        TextElement.SetFontSize(line, size);
+        line.Children.Add(new SymbolIcon { Symbol = symbol, Margin = new Thickness(0, 0, size * 0.4, 0) });
+        line.Children.Add(new TextBlock { Text = Text.GuideSamples(i), VerticalAlignment = VerticalAlignment.Center });
+        text.Children.Add(line);
+      }
+      text.Children.Add(Button(window, "Action.Primary", Symbol.SquareAndArrowUp, Text.GuideSamples(3)));
+      text.Children.Add(Button(window, "Action", Symbol.Trash, Text.GuideSamples(4)));
+      panel.Children.Add(text);
+
+      panel.Children.Add(Title(Text.GuideSize, "<znak:SymbolIcon Symbol=\"Minus\" Size=\"24\" />"));
+      var grid = new WrapPanel();
+      foreach (var symbol in new[] { Symbol.Minus, Symbol.Plus, Symbol.Person3Fill, Symbol.CarSideFill, Symbol.HeartFill, Symbol.ChevronRight, Symbol.ExclamationmarkTriangleFill, Symbol.Wifi, Symbol.Bolt })
+        grid.Children.Add(Cell(new SymbolIcon { Symbol = symbol, Size = 24 }));
+      panel.Children.Add(grid);
+
+      var compare = new Grid();
+      compare.ColumnDefinitions.Add(new ColumnDefinition());
+      compare.ColumnDefinitions.Add(new ColumnDefinition());
+      var tight = new StackPanel { Margin = new Thickness(0, 0, 24, 0) };
+      tight.Children.Add(Title(Text.GuideTight, "{znak:Sf Minus}"));
+      var framed = new StackPanel();
+      framed.Children.Add(Title(Text.GuideFramed, "{znak:Sf Minus, Framed=True}"));
+      var tightRow = new WrapPanel();
+      var framedRow = new WrapPanel();
+      foreach (var symbol in new[] { Symbol.Minus, Symbol.Person3Fill, Symbol.ChevronRight, Symbol.Circle })
+      {
+        tightRow.Children.Add(Cell(Glyph(symbol.Geometry())));
+        framedRow.Children.Add(Cell(Glyph(symbol.FramedGeometry())));
+      }
+      tight.Children.Add(tightRow);
+      framed.Children.Add(framedRow);
+      Grid.SetColumn(framed, 1);
+      compare.Children.Add(tight);
+      compare.Children.Add(framed);
+      panel.Children.Add(compare);
+      return panel;
+
+      static FrameworkElement Title(string title, string code)
+      {
+        var block = new StackPanel { Margin = new Thickness(0, 18, 0, 10) };
+        block.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, FontSize = 14, TextWrapping = TextWrapping.Wrap });
+        var snippet = new TextBlock { Text = code, FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12, Margin = new Thickness(0, 3, 0, 0) };
+        snippet.SetResourceReference(TextBlock.ForegroundProperty, "SecondaryTextBrush");
+        block.Children.Add(snippet);
+        return block;
+      }
+
+      static Border Cell(UIElement child)
+      {
+        var cell = new Border { Width = 48, Height = 48, Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(8), Child = child };
+        cell.SetResourceReference(Border.BackgroundProperty, "Button.BackgroundBrush");
+        return cell;
+      }
+
+      static System.Windows.Shapes.Path Glyph(Geometry geometry)
+      {
+        var path = new System.Windows.Shapes.Path { Data = geometry, Stretch = Stretch.Uniform, Width = 28, Height = 28 };
+        path.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "PrimaryTextBrush");
+        return path;
+      }
+    }
+
+    private static Button Button(Window window, string style, Symbol symbol, string label)
+    {
+      var content = new StackPanel { Orientation = Orientation.Horizontal };
+      content.Children.Add(new SymbolIcon { Symbol = symbol, Margin = new Thickness(0, 0, 6, 0) });
+      content.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
+      return new Button { Content = content, Style = (Style)window.FindResource(style), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+    }
+
+    // Um cartão solto, com o canto e a sombra das capturas da janela
+    private static void SaveCard(FrameworkElement content, string path)
+    {
+      var card = new Border { CornerRadius = new CornerRadius(12), Child = content };
+      card.SetResourceReference(Border.BackgroundProperty, "Window.FallbackBrush");
+      card.Effect = new DropShadowEffect { BlurRadius = 30, ShadowDepth = 6, Direction = 270, Opacity = ThemeService.IsDark ? 0.45 : 0.18, Color = Colors.Black };
+      var page = new Grid { Margin = new Thickness(Padding), Children = { card } };
+      page.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+      var size = page.DesiredSize;
+      page.Arrange(new Rect(size));
+      page.UpdateLayout();
+      var image = new RenderTargetBitmap((int)(size.Width * Scale), (int)(size.Height * Scale), 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
+      image.Render(page);
+      var encoder = new PngBitmapEncoder();
+      encoder.Frames.Add(BitmapFrame.Create(image));
+      using var file = File.Create(path);
+      encoder.Save(file);
     }
 
     // Fora da tela, sem barra de tarefas e sem poder ser ativada
