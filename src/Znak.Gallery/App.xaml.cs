@@ -22,11 +22,18 @@ namespace Znak.Gallery
 
       ThemeService.Apply(dark: true);
       var folder = Option(e.Args, "--snapshots");
-      var window = new MainWindow(snapshots: folder is not null);
+      var readme = Option(e.Args, "--readme");
+      var window = new MainWindow(snapshots: folder is not null || readme is not null);
       MainWindow = window;
       if (folder is not null)
       {
         await Snapshots.RunAsync(window, folder).ConfigureAwait(true);
+        return;
+      }
+
+      if (readme is not null)
+      {
+        await Snapshots.ReadmeAsync(window, readme).ConfigureAwait(true);
         return;
       }
 
