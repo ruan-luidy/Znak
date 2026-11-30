@@ -23,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\data\symbolSet.json" Link="symbolSet.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\tools\pack\symbolSet.json" Link="symbolSet.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
