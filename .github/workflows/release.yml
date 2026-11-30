@@ -1,0 +1,57 @@
+name: release
+
+# Tag vX.Y.Z: testa, empacota o Znak.Wpf, publica a vitrine num exe só (com o .NET dentro) e cria o release com os dois
+# e as novidades daquela versão, tiradas do docs/CHANGELOG.md. Com o secret NUGET_API_KEY o pacote vai também pro
+# nuget.org (sem ele, fica só no release).
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    steps:
+      # a Uzor vem como submódulo (external/Uzor)
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Versão da tag
+        shell: pwsh
+        run: echo "VERSION=$('${{ github.ref_name }}'.TrimStart('v'))" >> $env:GITHUB_ENV
+
+      - run: dotnet test tests/Znak.Wpf.Tests -c Release
+
+      - run: dotnet pack src/Znak.Wpf/Znak.Wpf.csproj -c Release -p:Version=${{ env.VERSION }} -o artifacts
+
+      - run: dotnet publish src/Znak.Gallery/Znak.Gallery.csproj -c Release -p:Distribuir=true -p:Version=${{ env.VERSION }} -o artifacts/publish
+
+      - name: Novidades da versão
+        shell: pwsh
+        run: |
+          $lines = Get-Content docs/CHANGELOG.md -Encoding utf8
+          $start = [Array]::IndexOf($lines, "## $env:VERSION")
+          if ($start -lt 0) { throw "docs/CHANGELOG.md sem a seção ## $env:VERSION" }
+          $notes = $lines[($start + 1)..($lines.Length - 1)] | ForEach-Object -Begin { $stop = $false } -Process {
+            if ($_ -like '## *') { $stop = $true }
+            if (-not $stop) { $_ }
+          }
+          ($notes -join "`n").Trim() | Set-Content artifacts/notes.md -Encoding utf8
+
+      - name: Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" artifacts/publish/Znak.Gallery.exe "artifacts/Znak.Wpf.$env:VERSION.nupkg" --title "Znak $env:VERSION" --notes-file artifacts/notes.md
+
+      - name: nuget.org
+        if: env.NUGET_API_KEY != ''
+        run: dotnet nuget push "artifacts/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ env.NUGET_API_KEY }} --skip-duplicate
