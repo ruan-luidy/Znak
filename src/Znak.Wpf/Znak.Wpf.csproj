@@ -1,0 +1,27 @@
+<!--
+  Znak.Wpf: os SF Symbols (peso Bold) pra WPF. Um pacote só embutido (Data/symbols.znak, gerado pelo tools/pack.cs),
+  o enum Symbol com os 4491 nomes, a Geometry de cada um, o SymbolIcon que desenha no corpo do texto e as extensões de
+  XAML. Não depende de HandyControl nem da Uzor.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Znak</RootNamespace>
+    <PackageId>Znak.Wpf</PackageId>
+    <Description>SF Symbols for WPF: 4491 symbols as frozen Geometry, a SymbolIcon that sizes like text, and XAML markup extensions.</Description>
+    <PackageTags>wpf;icons;symbols;sf-symbols;xaml</PackageTags>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!--  O que é óbvio pelo nome fica sem comentário  -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\symbols.znak" LogicalName="Znak.symbols.znak" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>

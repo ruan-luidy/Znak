@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Znak.Wpf/Znak.Wpf.csproj" />
+  </Folder>
   <Folder Name="/external/">
     <Project Path="external/Uzor/src/Uzor.Wpf/Uzor.Wpf.csproj" />
   </Folder>

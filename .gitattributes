@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# O pacote dos símbolos (Brotli)
+*.znak binary
