@@ -12,6 +12,7 @@ namespace Znak.Gallery
   public partial class MainWindow : HandyControl.Controls.Window
   {
     private readonly Dictionary<SymbolCategory, RadioButton> _categoryItems = [];
+    private readonly RadioButton _overviewItem;
     private readonly RadioButton _allItem;
 
     public MainWindow(bool snapshots = false)
@@ -21,18 +22,30 @@ namespace Znak.Gallery
 
       Browse = new BrowseViewModel();
       BrowsePage = new BrowsePage { DataContext = Browse };
+      HomePage = new HomePage();
+      HomePage.Open += (_, category) => ShowCategory(category);
+
+      _overviewItem = AddItem(Text.Overview, Symbol.Sparkles, 0, () => ShowOverview());
       _allItem = AddItem(Text.AllSymbols, Symbol.SquareGrid2x2Fill, Symbols.Count, () => ShowCategory(null));
       Nav.Children.Add(new TextBlock { Text = Text.CategoriesSection, Style = (Style)FindResource("SettingSection"), Margin = new Thickness(12, 16, 0, 6) });
       foreach (var category in Enum.GetValues<SymbolCategory>().OrderBy(Text.Category, StringComparer.CurrentCulture))
         _categoryItems[category] = AddItem(Text.Category(category), Catalog.IconOf(category), Symbols.In(category).Count(), () => ShowCategory(category));
 
       Host.Shown += (_, e) => Motion.SlideIn(e.View, 24);
-      ShowCategory(null);
+      ShowOverview();
     }
 
     public BrowseViewModel Browse { get; }
 
     public BrowsePage BrowsePage { get; }
+
+    public HomePage HomePage { get; }
+
+    public void ShowOverview()
+    {
+      _overviewItem.IsChecked = true;
+      Host.Page = HomePage;
+    }
 
     public void ShowCategory(SymbolCategory? category)
     {

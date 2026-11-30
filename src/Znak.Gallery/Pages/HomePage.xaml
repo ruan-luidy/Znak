@@ -1,0 +1,342 @@
+<UserControl
+  x:Class="Znak.Gallery.Pages.HomePage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:gallery="clr-namespace:Znak.Gallery"
+  xmlns:hc="https://handyorg.github.io/handycontrol"
+  xmlns:pages="clr-namespace:Znak.Gallery.Pages"
+  xmlns:uzor="https://github.com/ruan-luidy/Uzor"
+  xmlns:znak="https://github.com/ruan-luidy/Znak">
+
+  <UserControl.Resources>
+    <!--  O cartão da categoria é um botão: o fundo clareia no mouse e o ícone acende  -->
+    <Style x:Key="CategoryCard" TargetType="Button">
+      <Setter Property="Margin" Value="0,0,10,10" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border
+              x:Name="Card"
+              Padding="14,12"
+              Background="{DynamicResource Card.BackgroundBrush}"
+              CornerRadius="{StaticResource Radius.Lg}">
+              <Grid>
+                <Border
+                  x:Name="Hover"
+                  Margin="-14,-12"
+                  Background="{DynamicResource Hover.RowBrush}"
+                  CornerRadius="{StaticResource Radius.Lg}"
+                  Opacity="0" />
+                <ContentPresenter />
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Hover" Property="Opacity" Value="1" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="StatTile" TargetType="Border">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Background" Value="{DynamicResource Accent.SoftBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+
+    <Style
+      x:Key="HomeSection"
+      BasedOn="{StaticResource SettingSection}"
+      TargetType="TextBlock">
+      <Setter Property="Margin" Value="2,26,0,10" />
+    </Style>
+  </UserControl.Resources>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel MaxWidth="1180" Margin="24,20,24,24">
+
+      <!--
+        O hero: o selo do app, o nome, o que ele é e as duas ações; à direita um mosaico de símbolos que some pra
+        esquerda e sangra pela borda do cartão. O degradê azul vem do canto de cima, como o HeroCard do Provodnik.
+      -->
+      <Border
+        x:Name="Hero"
+        MinHeight="268"
+        Background="{DynamicResource Card.BackgroundBrush}"
+        CornerRadius="12"
+        uzor:CornerClip.Radius="12">
+        <Grid SizeChanged="Hero_SizeChanged">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Grid.ColumnSpan="2" CornerRadius="12">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Offset="0" Color="#553778BF" />
+                <GradientStop Offset="0.55" Color="#103778BF" />
+                <GradientStop Offset="1" Color="#00000000" />
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+
+          <!--  O mosaico mora na coluna que sobra: recortado nela, nunca passa por trás do texto, e some pra esquerda  -->
+          <Canvas
+            x:Name="MosaicArea"
+            Grid.Column="1"
+            ClipToBounds="True"
+            IsHitTestVisible="False">
+            <Canvas.OpacityMask>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Offset="0" Color="#00000000" />
+                <GradientStop Offset="0.5" Color="#99000000" />
+                <GradientStop Offset="1" Color="#FF000000" />
+              </LinearGradientBrush>
+            </Canvas.OpacityMask>
+            <UniformGrid
+              x:Name="Mosaic"
+              Canvas.Right="-30"
+              Columns="7"
+              TextElement.Foreground="{DynamicResource SecondaryTextBrush}" />
+          </Canvas>
+
+          <StackPanel
+            MaxWidth="560"
+            Margin="32,30,24,30"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal">
+              <Image
+                Width="56"
+                Height="56"
+                Source="/Assets/znak.png" />
+              <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                <TextBlock
+                  FontSize="34"
+                  FontWeight="SemiBold"
+                  Foreground="{DynamicResource PrimaryTextBrush}"
+                  Text="Znak" />
+                <TextBlock
+                  Margin="1,-2,0,0"
+                  Style="{StaticResource CaptionText}"
+                  Text="Знак" />
+              </StackPanel>
+            </StackPanel>
+            <TextBlock
+              Margin="0,18,0,0"
+              FontSize="{StaticResource FontSize.XL}"
+              FontWeight="SemiBold"
+              Foreground="{DynamicResource PrimaryTextBrush}"
+              Text="{x:Static gallery:Text.Tagline}" />
+            <TextBlock
+              Margin="0,6,0,0"
+              FontSize="{StaticResource FontSize.Body}"
+              Foreground="{DynamicResource SecondaryTextBrush}"
+              LineHeight="19"
+              Text="{x:Static gallery:Text.HeroText}"
+              TextWrapping="Wrap" />
+            <StackPanel Margin="0,20,0,0" Orientation="Horizontal">
+              <Button
+                Margin="0,0,8,0"
+                hc:IconElement.Geometry="{znak:Sf SquareGrid2x2Fill, Framed=True}"
+                Click="Browse_Click"
+                Content="{x:Static gallery:Text.Browse}"
+                Style="{StaticResource Action.Primary}" />
+              <Button
+                hc:IconElement.Geometry="{znak:Sf DocOnDoc, Framed=True}"
+                Click="CopyXmlns_Click"
+                Content="{x:Static gallery:Text.CopyXmlns}"
+                Style="{StaticResource Action}" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!--  Os números: ícone no quadradinho azul, o rótulo, o valor grande e uma linha do que ele quer dizer  -->
+      <UniformGrid
+        Margin="0,12,-10,0"
+        Columns="4"
+        Rows="1">
+        <Border Style="{StaticResource StatCard}">
+          <StackPanel>
+            <DockPanel>
+              <Border DockPanel.Dock="Left" Style="{StaticResource StatTile}">
+                <znak:SymbolIcon Size="14" Symbol="SquareGrid3x3Fill" />
+              </Border>
+              <TextBlock
+                VerticalAlignment="Center"
+                Style="{StaticResource StatLabel}"
+                Text="{x:Static gallery:Text.StatSymbols}" />
+            </DockPanel>
+            <TextBlock x:Name="SymbolCount" Style="{StaticResource StatCardValue}" />
+            <TextBlock Style="{StaticResource CaptionText}" Text="{x:Static gallery:Text.StatSymbolsCaption}" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource StatCard}">
+          <StackPanel>
+            <DockPanel>
+              <Border DockPanel.Dock="Left" Style="{StaticResource StatTile}">
+                <znak:SymbolIcon Size="14" Symbol="FolderFill" />
+              </Border>
+              <TextBlock
+                VerticalAlignment="Center"
+                Style="{StaticResource StatLabel}"
+                Text="{x:Static gallery:Text.StatCategories}" />
+            </DockPanel>
+            <TextBlock x:Name="CategoryCount" Style="{StaticResource StatCardValue}" />
+            <TextBlock Style="{StaticResource CaptionText}" Text="{x:Static gallery:Text.StatCategoriesCaption}" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource StatCard}">
+          <StackPanel>
+            <DockPanel>
+              <Border DockPanel.Dock="Left" Style="{StaticResource StatTile}">
+                <znak:SymbolIcon Size="14" Symbol="Bold" />
+              </Border>
+              <TextBlock
+                VerticalAlignment="Center"
+                Style="{StaticResource StatLabel}"
+                Text="{x:Static gallery:Text.StatWeight}" />
+            </DockPanel>
+            <TextBlock Style="{StaticResource StatCardValue}" Text="Bold" />
+            <TextBlock Style="{StaticResource CaptionText}" Text="{x:Static gallery:Text.StatWeightCaption}" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource StatCard}">
+          <StackPanel>
+            <DockPanel>
+              <Border DockPanel.Dock="Left" Style="{StaticResource StatTile}">
+                <znak:SymbolIcon Size="14" Symbol="ShippingboxFill" />
+              </Border>
+              <TextBlock
+                VerticalAlignment="Center"
+                Style="{StaticResource StatLabel}"
+                Text="{x:Static gallery:Text.StatPack}" />
+            </DockPanel>
+            <TextBlock x:Name="PackSize" Style="{StaticResource StatCardValue}" />
+            <TextBlock Style="{StaticResource CaptionText}" Text="{x:Static gallery:Text.StatPackCaption}" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <TextBlock Style="{StaticResource HomeSection}" Text="{x:Static gallery:Text.CategoriesSection}" />
+      <ItemsControl
+        x:Name="Categories"
+        Margin="0,0,-10,0"
+        Focusable="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="3" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type pages:CategoryCard}">
+            <Button
+              Click="Category_Click"
+              Style="{StaticResource CategoryCard}"
+              Tag="{Binding}">
+              <StackPanel>
+                <DockPanel>
+                  <Border
+                    Margin="0,0,12,0"
+                    DockPanel.Dock="Left"
+                    Style="{StaticResource IconTile}">
+                    <znak:SymbolIcon Size="18" Symbol="{Binding Icon}" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock
+                      FontWeight="SemiBold"
+                      Foreground="{DynamicResource PrimaryTextBrush}"
+                      Text="{Binding Name}"
+                      TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                      Margin="0,1,0,0"
+                      Style="{StaticResource CaptionText}"
+                      Text="{Binding CountText}" />
+                  </StackPanel>
+                </DockPanel>
+                <ItemsControl
+                  Margin="0,12,0,0"
+                  Focusable="False"
+                  ItemsSource="{Binding Samples}"
+                  TextElement.Foreground="{DynamicResource SecondaryTextBrush}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <znak:SymbolIcon
+                        Margin="0,0,14,0"
+                        Size="20"
+                        Symbol="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Style="{StaticResource HomeSection}" Text="{x:Static gallery:Text.HowToUse}" />
+      <UniformGrid
+        Margin="0,0,-10,0"
+        Columns="3"
+        Rows="1">
+        <Border Margin="0,0,10,0" Style="{StaticResource SurfaceCard}">
+          <StackPanel>
+            <TextBlock
+              Margin="0,0,0,10"
+              FontWeight="SemiBold"
+              Foreground="{DynamicResource PrimaryTextBrush}"
+              Text="{x:Static gallery:Text.UseXaml}" />
+            <Border Style="{StaticResource CodeBlock}">
+              <TextBlock Style="{StaticResource CodeText}" Text="{x:Static pages:HomePage.XamlSample}" />
+            </Border>
+          </StackPanel>
+        </Border>
+        <Border Margin="0,0,10,0" Style="{StaticResource SurfaceCard}">
+          <StackPanel>
+            <TextBlock
+              Margin="0,0,0,10"
+              FontWeight="SemiBold"
+              Foreground="{DynamicResource PrimaryTextBrush}"
+              Text="{x:Static gallery:Text.UseGeometry}" />
+            <Border Style="{StaticResource CodeBlock}">
+              <TextBlock Style="{StaticResource CodeText}" Text="{x:Static pages:HomePage.GeometrySample}" />
+            </Border>
+          </StackPanel>
+        </Border>
+        <Border Margin="0,0,10,0" Style="{StaticResource SurfaceCard}">
+          <StackPanel>
+            <TextBlock
+              Margin="0,0,0,10"
+              FontWeight="SemiBold"
+              Foreground="{DynamicResource PrimaryTextBrush}"
+              Text="{x:Static gallery:Text.UseCode}" />
+            <Border Style="{StaticResource CodeBlock}">
+              <TextBlock Style="{StaticResource CodeText}" Text="{x:Static pages:HomePage.CodeSample}" />
+            </Border>
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <TextBlock
+        Margin="2,18,0,0"
+        FontSize="{StaticResource FontSize.Sm}"
+        Foreground="{DynamicResource ThirdlyTextBrush}"
+        Text="{x:Static gallery:Text.License}"
+        TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
