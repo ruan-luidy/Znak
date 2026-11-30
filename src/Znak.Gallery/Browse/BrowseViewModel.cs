@@ -28,6 +28,7 @@ namespace Znak.Gallery.Browse
     private List<SymbolItem> _results = [];
     private int _columns = 6;
     private double _width;
+    private double _cellWidth = 108;
 
     [ObservableProperty]
     private string _query = "";
@@ -67,12 +68,15 @@ namespace Znak.Gallery.Browse
       _ => 32,
     };
 
-    public double CellWidth => Size switch
+    // A menor largura da célula; a de verdade estica pra linha encher a grade sem sobra na direita
+    public double MinCellWidth => Size switch
     {
       GlyphSize.Small => 92,
       GlyphSize.Large => 132,
       _ => 108,
     };
+
+    public double CellWidth => _cellWidth;
 
     public double CellHeight => IconSize + 58;
 
@@ -90,7 +94,9 @@ namespace Znak.Gallery.Browse
       _width = width;
       if (width <= 0)
         return;
-      var columns = Math.Max(1, (int)(width / CellWidth));
+      var columns = Math.Max(1, (int)(width / MinCellWidth));
+      _cellWidth = Math.Floor(width / columns);
+      OnPropertyChanged(nameof(CellWidth));
       if (columns == _columns)
         return;
       _columns = columns;
@@ -160,7 +166,6 @@ namespace Znak.Gallery.Browse
     partial void OnSizeChanged(GlyphSize value)
     {
       OnPropertyChanged(nameof(IconSize));
-      OnPropertyChanged(nameof(CellWidth));
       OnPropertyChanged(nameof(CellHeight));
       _columns = 0;
       FitWidth(_width);
