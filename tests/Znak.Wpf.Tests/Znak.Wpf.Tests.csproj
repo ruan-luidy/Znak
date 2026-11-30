@@ -1,0 +1,29 @@
+<!--  Testes da biblioteca: o pacote contra o symbolSet.json original, os nomes, a busca, as categorias e o XAML  -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Znak.Wpf\Znak.Wpf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\data\symbolSet.json" Link="symbolSet.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
