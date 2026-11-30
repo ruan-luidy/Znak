@@ -2,7 +2,7 @@
 
   <!--  A versão do Znak mora só aqui  -->
   <PropertyGroup>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Product>Znak</Product>
     <Authors>Ruan Melo</Authors>
     <Copyright>© 2026 Ruan Melo</Copyright>
